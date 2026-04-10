@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Brain, Send, CheckCircle2, XCircle, AlertCircle, RefreshCw, Star } from 'lucide-react';
+import { Brain, Send, CircleCheck as CheckCircle2, Circle as XCircle, CircleAlert as AlertCircle, RefreshCw, Star } from 'lucide-react';
 import { useAppStore } from '../store/useAppStore';
 import { GoogleGenAI } from '@google/genai';
 import { doc, updateDoc } from 'firebase/firestore';
 import { db } from '../firebase';
 
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+const getAI = () => new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || '' });
 
 export default function AIPracticeMode() {
   const { subjects, user, addToast, setSubjects } = useAppStore();
@@ -32,7 +32,7 @@ export default function AIPracticeMode() {
     try {
       const prompt = `Generate a challenging practice question for an Advanced Level student studying ${selectedSubject.name}, specifically focusing on the topic: ${selectedTopic.title}. The question should test deep understanding, not just memorization. Return ONLY the question text, nothing else.`;
       
-      const response = await ai.models.generateContent({
+      const response = await getAI().models.generateContent({
         model: 'gemini-2.5-flash',
         contents: prompt,
       });
@@ -64,7 +64,7 @@ Evaluate the answer and provide a JSON response with the following schema:
 }
 Return ONLY valid JSON.`;
 
-      const response = await ai.models.generateContent({
+      const response = await getAI().models.generateContent({
         model: 'gemini-2.5-flash',
         contents: prompt,
         config: {
